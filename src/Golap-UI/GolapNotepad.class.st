@@ -10,9 +10,9 @@ Class {
 		'exportButton',
 		'closeButton'
 	],
-	#category : 'Golap-UI-Notepad',
+	#category : 'Golap-UI-Project',
 	#package : 'Golap-UI',
-	#tag : 'Notepad'
+	#tag : 'Project'
 }
 
 { #category : 'operations' }

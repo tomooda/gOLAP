@@ -987,6 +987,7 @@ Golap >> newClip [
 	image := (self activeVisualizationDo: #image) ifNil: [ self withAdapterDo: [ :a | a widgetDo: [ :w | w asForm ] ] ].
 	^ GolapGraphClip new
 		  image: image;
+		  caption: self comment;
 		  json: self asJSON;
 		  yourself
 ]

@@ -6,9 +6,9 @@ Class {
 		'captionText',
 		'clip'
 	],
-	#category : 'Golap-UI-Notepad',
+	#category : 'Golap-UI-Project',
 	#package : 'Golap-UI',
-	#tag : 'Notepad'
+	#tag : 'Project'
 }
 
 { #category : 'instance creation' }

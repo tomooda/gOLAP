@@ -397,6 +397,7 @@ GolapNetworkClientPresenter >> newClip [
 
 	^ GolapQueryClip new
 		  image: (self withAdapterDo: [ :a | a widgetDo: [ :w | w asForm ] ]);
+		  caption: self comment;
 		  json: self asJSON;
 		  yourself
 ]
