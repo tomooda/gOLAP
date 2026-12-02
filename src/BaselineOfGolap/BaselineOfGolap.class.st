@@ -52,6 +52,7 @@ BaselineOfGolap >> baseline: spec [
 	<baseline>
 	spec for: #common do: [
 			spec
+				baseline: 'SmoothScrolling' with: [ spec repository: 'github://DanielCech/PharoSmoothScrolling:main/src' ];
 				baseline: 'RoassalExporters' with: [ spec repository: 'github://pharo-graphics/RoassalExporters:pharo13/src' ];
 				baseline: 'ObjCBridge' with: [ spec repository: 'github://tesonep/objcbridge/src' ];
 				baseline: 'Selphie' with: [ spec repository: 'github://tomooda/Selphie:main/src' ];
@@ -68,7 +69,7 @@ BaselineOfGolap >> baseline: spec [
 				with: [ spec requires: #( 'DataFrame' 'Golap-Models' 'Golap-UI' 'Golap-Models' 'Golap-Query' 'Golap-Visualization' ) ];
 				package: 'Golap-Notepad' with: [ spec requires: #( 'Golap-UI' ) ];
 				package: 'Golap-Query' with: [ spec requires: #( 'PetitParser2Core' ) ];
-				package: 'Golap-UI' with: [ spec requires: #( 'Selphie' 'RoassalExporters' 'HiDeHo' 'DataFrame' 'Xenq' ) ].
+				package: 'Golap-UI' with: [ spec requires: #( 'SmoothScrolling' 'Selphie' 'RoassalExporters' 'HiDeHo' 'DataFrame' 'Xenq' ) ].
 			spec package: 'Golap-Visualization' with: [ spec requires: #(  ) ].
 			spec postLoadDoIt: #postLoad.
 			spec
