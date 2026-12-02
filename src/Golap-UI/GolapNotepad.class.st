@@ -5,6 +5,10 @@ Class {
 		'sourceText',
 		'preview',
 		'clipList',
+		'appendClipToNoteButton',
+		'openClipButton',
+		'editClipButton',
+		'removeClipButton',
 		'clipPreview',
 		'notebook',
 		'exportButton',
@@ -29,12 +33,27 @@ GolapNotepad >> appendClip: aGolapClip [
 	self updatePages
 ]
 
+{ #category : 'operations' }
+GolapNotepad >> appendClipToNote [
+
+	self selectedClip ifNotNil: [ :clip |
+			self note basicAppendClip: clip.
+			self updatePages ]
+]
+
 { #category : 'layout' }
 GolapNotepad >> clipsPage [
 
 	^ SpBoxLayout newVertical
 		  add: clipList;
 		  add: clipPreview height: 400;
+		  add: (SpBoxLayout newHorizontal
+				   add: appendClipToNoteButton expand: true;
+				   add: openClipButton expand: true;
+				   add: editClipButton expand: true;
+				   add: removeClipButton expand: true;
+				   yourself)
+		  expand: false;
 		  yourself
 ]
 
@@ -51,6 +70,12 @@ GolapNotepad >> defaultLayout [
 	^ SpBoxLayout newHorizontal
 		  add: notebook;
 		  yourself
+]
+
+{ #category : 'operations' }
+GolapNotepad >> editClip [
+
+	self selectedClip ifNotNil: [ :clip | clip asPresenter openModal ]
 ]
 
 { #category : 'operations' }
@@ -73,8 +98,29 @@ GolapNotepad >> initializePresenters [
 		            addColumn: (SpStringTableColumn title: 'キャプション' evaluated: [ :clip | clip caption ]) beNotSortable;
 		            addColumn:
 			            (SpStringTableColumn title: '作成時刻' evaluated: [ :clip | clip timestamp epiceaBrowsersAsString ]) beSortable;
-		            whenSelectedItemChangedDo: [ self updateClipPreview ];
+		            whenSelectedItemChangedDo: [ self selectedClipChanged ];
 		            yourself.
+	appendClipToNoteButton := self newButton
+		                          icon: (self iconNamed: #accept);
+		                          label: 'ノートに追記';
+		                          action: [ self appendClipToNote ];
+		                          yourself.
+	openClipButton := self newButton
+		                  icon: (self iconNamed: #play);
+		                  label: '開く';
+		                  action: [ self openClip ];
+		                  yourself.
+	editClipButton := self newButton
+		                  icon: (self iconNamed: #edit);
+		                  label: '編集';
+		                  action: [ self editClip ];
+		                  yourself.
+	removeClipButton := self newButton
+		                    icon: (self iconNamed: #remove);
+		                    label: '削除';
+		                    action: [ self removeClip ];
+		                    yourself.
+
 	clipPreview := self newImage
 		               autoScale: true;
 		               yourself.
@@ -113,6 +159,12 @@ GolapNotepad >> note [
 	^ GolapNote current
 ]
 
+{ #category : 'operations' }
+GolapNotepad >> openClip [
+
+	self selectedClip ifNotNil: [ :clip | clip open ]
+]
+
 { #category : 'layout' }
 GolapNotepad >> previewPage [
 
@@ -123,9 +175,37 @@ GolapNotepad >> previewPage [
 ]
 
 { #category : 'operations' }
+GolapNotepad >> removeClip [
+
+	self selectedClip ifNotNil: [ :clip |
+			self note removeClip: clip.
+			self updatePages ]
+]
+
+{ #category : 'operations' }
 GolapNotepad >> save [
 
 	self alert: '未実装'
+]
+
+{ #category : 'accessing' }
+GolapNotepad >> selectClip: aGolapClip [
+
+	(clipList items includes: aGolapClip) ifTrue: [ clipList selectItem: aGolapClip ]
+]
+
+{ #category : 'operations' }
+GolapNotepad >> selectedClip [
+
+	^ clipList selectedItem
+]
+
+{ #category : 'updating' }
+GolapNotepad >> selectedClipChanged [
+
+	self
+		updateClipsPageButtons;
+		updateClipPreview
 ]
 
 { #category : 'updating' }
@@ -138,15 +218,26 @@ GolapNotepad >> sourceTextChanged [
 GolapNotepad >> updateClipList [
 
 	| selection |
-	selection := clipList selectedItem.
+	selection := self selectedClip.
 	clipList items: self note clips.
-	(clipList items includes: selection) ifTrue: [ clipList selectItem: selection ]
+	self selectClip: selection
 ]
 
 { #category : 'updating' }
 GolapNotepad >> updateClipPreview [
 
-	clipPreview image: (clipList selectedItem ifNotNil: [ :clip | clip image ])
+	clipPreview image: (self selectedClip ifNotNil: [ :clip | clip image ])
+]
+
+{ #category : 'updating' }
+GolapNotepad >> updateClipsPageButtons [
+
+	| selected |
+	selected := self selectedClip notNil.
+	appendClipToNoteButton enabled: selected.
+	openClipButton enabled: selected.
+	editClipButton enabled: selected.
+	removeClipButton enabled: selected
 ]
 
 { #category : 'updating' }

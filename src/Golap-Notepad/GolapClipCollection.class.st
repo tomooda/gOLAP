@@ -28,6 +28,17 @@ GolapClipCollection >> add: aGolapClip [
 	^ aGolapClip
 ]
 
+{ #category : 'adding' }
+GolapClipCollection >> add: aGolapClip ifPresent: aBlock [
+	"Include newObject as one of the receiver's elements, but only if
+	not already present. Answer newObject."
+
+	| index |
+	index := self scanFor: aGolapClip id.
+	(array at: index) ifNil: [ self atNewIndex: index put: aGolapClip ] ifNotNil: [ :clip | ^ aBlock cull: clip ].
+	^ aGolapClip
+]
+
 { #category : 'accessing' }
 GolapClipCollection >> at: aString [
 

@@ -42,9 +42,7 @@ GolapNote >> announceNoteChanged [
 { #category : 'operations' }
 GolapNote >> appendClip: aGolapClip [
 
-	(self basicAddClip: aGolapClip) ifNotNil: [ :clip |
-			self appendString: aGolapClip asMicrodown.
-			self announceNoteChanged ]
+	(self basicAddClip: aGolapClip) ifNotNil: [ :clip | self basicAppendClip: clip ]
 ]
 
 { #category : 'operations' }
@@ -70,6 +68,13 @@ GolapNote >> basicAddClip: aGolapClip [
 			  aGolapClip id: id.
 			  clipCollection add: aGolapClip.
 			  aGolapClip ]
+]
+
+{ #category : 'operations' }
+GolapNote >> basicAppendClip: aGolapClip [
+
+	self appendString: aGolapClip asMicrodown.
+	self announceNoteChanged
 ]
 
 { #category : 'operations' }
