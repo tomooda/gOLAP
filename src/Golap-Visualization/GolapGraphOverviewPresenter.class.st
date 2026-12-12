@@ -35,27 +35,21 @@ GolapGraphOverviewPresenter >> availableEdges [
 { #category : 'updating' }
 GolapGraphOverviewPresenter >> basicUpdateNodePositions [
 
-	(reallyVisibleNodes notNil and: [ reallyVisibleEdges notNil ])
-		ifTrue: [
-				self golapModelDo: [ :golapModel |
-						| rootPositions newNodePositions |
-						rootPositions := GolapOverviewGridLayouter
-							                 layoutNodes:
-								                 (reallyVisibleNodes select: [ :node |
-									                  (golapModel isReferenceNode: node) not ])
-							                 edges: (reallyVisibleEdges select: [ :edge |
-									                  (golapModel isReferenceEdge: edge) not ]).
-						newNodePositions := Dictionary new: rootPositions size * 3 // 2.
-						rootPositions keysAndValuesDo: [ :root :position |
-								newNodePositions at: root put: position.
-								golapModel merge
-									leavesAt: root
-									do: [ :id |
-									root = id ifFalse: [ newNodePositions at: id put: position ] ] ].
-						nodePositions := newNodePositions ].
-				self
-					updateNodeShapes;
-					doZoomToFit ]
+	(reallyVisibleNodes notNil and: [ reallyVisibleEdges notNil ]) ifTrue: [
+			self golapModelDo: [ :golapModel |
+					| rootPositions newNodePositions |
+					rootPositions := GolapOverviewGreedyGridLayouter
+						                 layoutNodes: (reallyVisibleNodes select: [ :node | (golapModel isReferenceNode: node) not ])
+						                 edges: (reallyVisibleEdges select: [ :edge | (golapModel isReferenceEdge: edge) not ])
+						                 model: golapModel.
+					newNodePositions := Dictionary new: rootPositions size * 3 // 2.
+					rootPositions keysAndValuesDo: [ :root :position |
+							newNodePositions at: root put: position.
+							golapModel merge leavesAt: root do: [ :id | root = id ifFalse: [ newNodePositions at: id put: position ] ] ].
+					nodePositions := newNodePositions ].
+			self
+				updateNodeShapes;
+				doZoomToFit ]
 ]
 
 { #category : 'operations' }

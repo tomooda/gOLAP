@@ -630,6 +630,114 @@ Golap >> fullPanesLayout [
 				                     yourself ]
 ]
 
+{ #category : 'menus' }
+Golap >> globalImageMenu: aGolapNode [
+
+	| menu |
+	menu := self newMenu.
+	menu addGroup: [ :group |
+			aGolapNode ifNotNil: [
+					(self includesSelection: aGolapNode)
+						ifTrue: [
+								group addItem: [ :item |
+										item
+											name: '選択解除';
+											action: [ self toggleSelection: aGolapNode ] ] ]
+						ifFalse: [
+								group addItem: [ :item |
+										item
+											name: '選択';
+											action: [ self toggleSelection: aGolapNode ] ] ] ].
+			self selections ifNotEmpty: [
+					group addItem: [ :item |
+							item
+								name: '全て選択解除';
+								action: [ self unselectAll ] ] ].
+			group addItem: [ :item |
+					item
+						name: '選択を反転';
+						action: [ self invertSelections ] ] ].
+	menu addGroup: [ :group |
+			aGolapNode ifNotNil: [
+					(itemList markMenu: aGolapNode) ifNotNil: [ :submenu |
+							group addItem: [ :item |
+									item
+										name: 'マーク';
+										subMenu: submenu ] ].
+					(itemList unmarkMenu: aGolapNode) ifNotNil: [ :submenu |
+							group addItem: [ :item |
+									item
+										name: 'マーク解除';
+										subMenu: submenu ] ] ].
+			self selections ifNotEmpty: [
+					group
+						addItem: [ :item |
+								item
+									name: '選択アイテムをマーク';
+									subMenu: itemList markSelectionsMenu ];
+						addItem: [ :item |
+								item
+									name: '選択アイテムをマーク解除';
+									subMenu: itemList unmarkSelectionsMenu ] ] ].
+	selections ifNotEmpty: [
+			menu addGroup: [ :group |
+					group addItem: [ :item |
+							item
+								name: '選択アイテムを削除';
+								action: [ self addSelectionsToExclusionList ] ] ] ].
+	aGolapNode ifNotNil: [
+			menu addGroup: [ :group |
+					(model isReferenceNode: aGolapNode)
+						ifTrue: [
+								group addItem: [ :item |
+										item
+											name: '参照解除';
+											action: [ self removeReferenceNode: aGolapNode ] ] ]
+						ifFalse: [
+								group addItem: [ :item |
+										item
+											name: '参照セット';
+											action: [ self addReferenceNode: aGolapNode ] ] ] ].
+			menu
+				addGroup: [ :group |
+						(self includesPin: aGolapNode)
+							ifTrue: [
+									group addItem: [ :item |
+												item
+													name: 'ピン解除';
+													action: [ self togglePin: aGolapNode ] ] ]
+							ifFalse: [
+									group addItem: [ :item |
+											item
+												name: 'ピン';
+												action: [ self togglePin: aGolapNode ] ] ] ];
+				addGroup: [ :group |
+						group addItem: [ :item |
+								item
+									name: 'アイテム情報に表示';
+									action: [ itemView node: aGolapNode ] ] ] ].
+	menu addGroup: [ :group |
+			| mergeMenu unmergeMenu |
+			mergeMenu := self mergeMenu.
+			(mergeMenu menuGroups allSatisfy: #isEmpty) ifFalse: [
+					group addItem: [ :item |
+							item
+								name: 'マージ';
+								subMenu: mergeMenu ] ].
+			unmergeMenu := self unmergeMenu.
+			(unmergeMenu menuGroups allSatisfy: #isEmpty) ifFalse: [
+					group addItem: [ :item |
+							item
+								name: 'マージ解除';
+								subMenu: unmergeMenu ] ] ].
+	menu addGroup: [ :group |
+			group addItem: [ :item |
+					item
+						name: '開発者メニュー(Inspect)';
+						action: [ aGolapNode inspect ] ] ].
+	^ menu
+]
+
 { #category : 'accessing-presets' }
 Golap >> golapDirectory [
 
@@ -936,6 +1044,32 @@ Golap >> markersAtNode: aGolapNode do: aBlock [
 	itemList markersAtNode: aGolapNode do: aBlock
 ]
 
+{ #category : 'menus' }
+Golap >> mergeMenu [
+
+	| menu |
+	menu := self newMenu.
+	menu addGroup: [ :group |
+			selections size > 1 ifTrue: [
+					group addItem: [ :item |
+							item
+								name: '選択アイテム';
+								action: [ self mergeSelectedNodes ] ] ].
+			itemList markerDropList items select: #isColorMarker thenDo: [ :marker |
+					| ids |
+					ids := model nodes select: [ :node | marker includesNode: node ] thenCollect: #id.
+					ids size > 1 ifTrue: [
+							group addItem: [ :menuItem |
+									menuItem
+										name: '';
+										icon: marker icon;
+										action: [
+												(self mergeNodes: ids copy) ifNotNil: [ :newId |
+															itemList add: (model nodeAt: newId) toMarker: marker.
+															itemList currentMarker: marker ] ] ] ] ] ].
+	^ menu
+]
+
 { #category : 'merging' }
 Golap >> mergeNodes: aCollectionOfIds [
 
@@ -1198,6 +1332,21 @@ Golap >> query [
 Golap >> query: aDictionary [
 
 	self setQuery: aDictionary
+]
+
+{ #category : 'menus' }
+Golap >> queryViewTreeMenu [
+	^ self newMenu
+		addGroup: [ :group | 
+			group
+				addItem: [ :item | 
+					item
+						name: '全てコピー' translated;
+						action: [ self copyAllFromQueryViewTree ] ];
+				addItem: [ :item | 
+					item
+						name: '選択アイテムをコピー' translated;
+						action: [ self copyFromQueryViewTree ] ] ]
 ]
 
 { #category : 'private' }
@@ -1627,6 +1776,21 @@ Golap >> toggleSelection: aGolapNode [
 		updateGlobalImageAfter: [ (self includesSelection: aGolapNode)
 				ifTrue: [ self unselect: aGolapNode ]
 				ifFalse: [ self select: aGolapNode ] ]
+]
+
+{ #category : 'menus' }
+Golap >> unmergeMenu [
+
+	| menu |
+	menu := self newMenu.
+	menu addGroup: [ :group |
+			model ifNotNil: [
+					model merge mergesDo: [ :id |
+							group addItem: [ :item |
+									item
+										name: id;
+										action: [ self unmergeNode: id ] ] ] ] ].
+	^ menu
 ]
 
 { #category : 'merging' }
